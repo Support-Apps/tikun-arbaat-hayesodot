@@ -1,0 +1,526 @@
+<!DOCTYPE html>
+<html lang="he" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>תיקון ארבעת היסודות</title>
+    <link href="https://fonts.googleapis.com/css2?family=Heebo:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        :root { --pink: #f8bbd9; --mint: #98d8c8; --gold: #d4af37; --light-pink: #fff5f7; }
+        body { font-family: 'Heebo', sans-serif; background: linear-gradient(135deg, var(--light-pink) 0%, #fce4ec 50%, var(--light-pink) 100%); min-height: 100vh; padding: 15px; color: #2d1b2e; }
+        .container { max-width: 850px; margin: 0 auto; }
+        .bsd { text-align: right; font-size: 0.85em; color: #8b7f8e; margin-bottom: 5px; }
+        h1 { font-size: 2em; background: linear-gradient(135deg, var(--pink), var(--gold)); -webkit-background-clip: text; -webkit-text-fill-color: transparent; background-clip: text; text-align: center; margin-bottom: 5px; }
+        .subtitle { text-align: center; color: var(--gold); font-size: 1.2em; margin-bottom: 20px; letter-spacing: 0.2em; }
+        .tabs { display: flex; gap: 5px; margin-bottom: 20px; flex-wrap: wrap; justify-content: center; }
+        .tab { padding: 10px 12px; background: white; border: 2px solid var(--pink); border-radius: 15px; cursor: pointer; font-family: 'Heebo', sans-serif; font-weight: 600; font-size: 0.8em; transition: all 0.3s; }
+        .tab:hover { background: var(--light-pink); }
+        .tab.active { background: var(--pink); color: white; border-color: var(--pink); }
+        .tab-content { display: none; }
+        .tab-content.active { display: block; }
+        .card { background: white; border-radius: 20px; padding: 25px; margin-bottom: 20px; box-shadow: 0 8px 30px rgba(0,0,0,0.1); }
+        .quote-box { background: linear-gradient(135deg, rgba(212,175,55,0.1), rgba(248,187,217,0.1)); border-right: 4px solid var(--gold); padding: 15px 20px; border-radius: 10px; margin-bottom: 20px; text-align: right; }
+        .quote-text { font-size: 1.1em; color: var(--gold); font-weight: 500; line-height: 1.7; }
+        .quote-source { font-size: 0.85em; color: #8b7f8e; margin-top: 8px; }
+        .intro-section { background: linear-gradient(135deg, rgba(152,216,200,0.15), rgba(248,187,217,0.15)); border-radius: 15px; padding: 20px; margin-bottom: 20px; line-height: 1.8; }
+        .intro-title { font-size: 1.2em; font-weight: 600; color: var(--gold); margin-bottom: 15px; text-align: center; }
+        .intro-text { margin-bottom: 15px; }
+        .intro-list { padding-right: 25px; margin-bottom: 15px; }
+        .intro-list li { margin-bottom: 10px; position: relative; }
+        .intro-list li::before { content: '◆'; color: var(--gold); position: absolute; right: -20px; }
+        .intro-highlight { background: rgba(212,175,55,0.2); padding: 15px; border-radius: 10px; text-align: center; font-weight: 500; }
+        .elements-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 15px; margin-bottom: 20px; }
+        .flip-card { height: 250px; perspective: 1000px; cursor: pointer; }
+        .flip-card-inner { position: relative; width: 100%; height: 100%; transition: transform 0.7s; transform-style: preserve-3d; }
+        .flip-card.flipped .flip-card-inner { transform: rotateY(180deg); }
+        .flip-card-front, .flip-card-back { position: absolute; width: 100%; height: 100%; backface-visibility: hidden; border-radius: 15px; display: flex; flex-direction: column; align-items: center; justify-content: center; padding: 15px; box-shadow: 0 8px 25px rgba(0,0,0,0.15); }
+        .flip-card-back { transform: rotateY(180deg); background: white; text-align: right; justify-content: flex-start; overflow-y: auto; }
+        .fire .flip-card-front { background: linear-gradient(135deg, #ff6b6b, #ee5a24, #f39c12); }
+        .air .flip-card-front { background: linear-gradient(135deg, #a8e6cf, #88d8b0, #7fdbda); }
+        .water .flip-card-front { background: linear-gradient(135deg, #74b9ff, #0984e3, #6c5ce7); }
+        .earth .flip-card-front { background: linear-gradient(135deg, #deb887, #a0826d, #8b7355); }
+        .element-icon { font-size: 3.5em; margin-bottom: 10px; }
+        .element-name { font-size: 1.6em; font-weight: 700; color: white; text-shadow: 1px 1px 3px rgba(0,0,0,0.3); }
+        .tap-hint { font-size: 0.8em; color: rgba(255,255,255,0.8); margin-top: 8px; }
+        .back-title { font-size: 1.2em; font-weight: 700; margin-bottom: 10px; width: 100%; }
+        .fire .back-title { color: #ee5a24; }
+        .air .back-title { color: #00b894; }
+        .water .back-title { color: #0984e3; }
+        .earth .back-title { color: #8b7355; }
+        .back-section { width: 100%; margin-bottom: 8px; padding: 8px; border-radius: 8px; font-size: 0.8em; line-height: 1.5; }
+        .back-section.balanced { background: rgba(152,216,200,0.2); border-right: 3px solid var(--mint); }
+        .back-section.unbalanced { background: rgba(248,187,217,0.2); border-right: 3px solid var(--pink); }
+        .back-section.tikun { background: rgba(212,175,55,0.2); border-right: 3px solid var(--gold); }
+        .section-label { font-weight: 600; margin-bottom: 3px; }
+        .question-group { margin-bottom: 20px; padding-bottom: 15px; border-bottom: 1px dashed #ffe4e9; }
+        .question-title { font-weight: 600; margin-bottom: 10px; font-size: 1em; }
+        .question-options { display: flex; flex-direction: column; gap: 6px; }
+        .option-label { display: flex; align-items: center; gap: 10px; padding: 10px 12px; background: var(--light-pink); border-radius: 10px; cursor: pointer; transition: all 0.3s; font-size: 0.9em; }
+        .option-label:hover { background: var(--pink); color: white; }
+        .option-label.selected { background: var(--mint); color: white; }
+        .option-circle { width: 18px; height: 18px; border: 2px solid var(--gold); border-radius: 50%; display: flex; align-items: center; justify-content: center; flex-shrink: 0; }
+        .option-label.selected .option-circle { background: white; }
+        .option-label.selected .option-circle::after { content: '✓'; color: var(--mint); font-weight: bold; font-size: 12px; }
+        textarea { width: 100%; min-height: 70px; padding: 12px; border: 2px solid #ffe4e9; border-radius: 12px; font-family: 'Heebo', sans-serif; font-size: 0.95em; resize: vertical; margin-bottom: 10px; }
+        textarea:focus { outline: none; border-color: var(--mint); }
+        .section-title { font-size: 1.3em; color: var(--gold); margin-bottom: 15px; text-align: center; }
+        .element-section { margin-bottom: 20px; padding-bottom: 15px; border-bottom: 2px dashed #ffe4e9; }
+        .element-header { display: flex; align-items: center; gap: 10px; margin-bottom: 10px; }
+        .element-emoji { font-size: 1.5em; }
+        .element-label { font-weight: 600; font-size: 1.1em; }
+        .saved-items { margin-top: 20px; }
+        .saved-item { background: var(--light-pink); border-radius: 10px; padding: 12px 15px; margin-bottom: 10px; display: flex; justify-content: space-between; align-items: flex-start; gap: 10px; }
+        .saved-content { flex: 1; font-size: 0.9em; line-height: 1.5; }
+        .saved-date { font-size: 0.75em; color: #8b7f8e; margin-top: 5px; }
+        .delete-btn { background: none; border: none; color: #ff6b6b; font-size: 1.3em; cursor: pointer; padding: 5px 10px; line-height: 1; }
+        .btn-group { display: flex; gap: 10px; justify-content: center; flex-wrap: wrap; margin-top: 15px; }
+        .btn { padding: 12px 25px; border: none; border-radius: 25px; font-family: 'Heebo', sans-serif; font-weight: 600; font-size: 0.95em; cursor: pointer; transition: all 0.3s; }
+        .btn-save { background: var(--mint); color: white; }
+        .btn-primary { background: var(--gold); color: white; }
+        .btn-reset { background: #ffe4e9; color: #2d1b2e; }
+        .btn-add { background: white; border: 2px dashed var(--mint); color: var(--mint); padding: 8px 15px; font-size: 0.85em; margin-top: 5px; }
+        .toast { position: fixed; bottom: 30px; left: 50%; transform: translateX(-50%) translateY(100px); background: var(--mint); color: white; padding: 15px 30px; border-radius: 30px; font-weight: 600; box-shadow: 0 10px 30px rgba(0,0,0,0.2); transition: transform 0.5s cubic-bezier(0.68, -0.55, 0.265, 1.55); z-index: 1000; }
+        .toast.show { transform: translateX(-50%) translateY(0); }
+        .mood-selector { display: flex; gap: 10px; justify-content: center; flex-wrap: wrap; margin: 15px 0; }
+        .mood-btn { font-size: 2em; background: white; border: 3px solid transparent; border-radius: 15px; padding: 10px 15px; cursor: pointer; transition: all 0.3s; }
+        .mood-btn.selected { border-color: var(--gold); background: rgba(212,175,55,0.1); }
+        .tikun-item { background: var(--light-pink); border-radius: 12px; padding: 15px; margin-bottom: 15px; }
+        .tikun-header { display: flex; align-items: center; gap: 10px; margin-bottom: 10px; }
+        .tikun-title { font-weight: 600; font-size: 1.05em; }
+        .tikun-steps { padding-right: 20px; }
+        .tikun-step { margin-bottom: 8px; line-height: 1.6; position: relative; }
+        .tikun-step::before { content: '◆'; color: var(--gold); position: absolute; right: -18px; }
+        .element-quiz-section { background: rgba(212,175,55,0.05); border-radius: 15px; padding: 20px; margin-bottom: 25px; border: 2px solid rgba(212,175,55,0.2); }
+        .element-quiz-title { font-size: 1.1em; font-weight: 600; margin-bottom: 15px; display: flex; align-items: center; gap: 10px; }
+        .note-hint { text-align: center; color: #8b7f8e; font-size: 0.9em; margin-bottom: 20px; }
+        .notes-container { display: flex; flex-direction: column; gap: 10px; }
+        .results-summary { background: linear-gradient(135deg, rgba(152,216,200,0.2), rgba(248,187,217,0.2)); border-radius: 15px; padding: 20px; margin-bottom: 20px; }
+        .result-bar-container { margin: 15px 0; }
+        .result-bar-label { display: flex; justify-content: space-between; margin-bottom: 5px; font-weight: 600; }
+        .result-bar { height: 25px; background: #ffe4e9; border-radius: 12px; overflow: hidden; }
+        .result-fill { height: 100%; border-radius: 12px; transition: width 0.5s; }
+        .fire-fill { background: linear-gradient(90deg, #ff6b6b, #f39c12); }
+        .air-fill { background: linear-gradient(90deg, #a8e6cf, #7fdbda); }
+        .water-fill { background: linear-gradient(90deg, #74b9ff, #6c5ce7); }
+        .earth-fill { background: linear-gradient(90deg, #deb887, #8b7355); }
+        .status-badge { display: inline-block; padding: 3px 10px; border-radius: 10px; font-size: 0.8em; font-weight: 600; }
+        .status-good { background: var(--mint); color: white; }
+        .status-warning { background: #ffd93d; color: #333; }
+        .status-alert { background: #ff6b6b; color: white; }
+        .question-result { background: white; border-radius: 10px; padding: 15px; margin-bottom: 10px; border-right: 4px solid #ddd; }
+        .question-result.good { border-color: var(--mint); background: rgba(152,216,200,0.1); }
+        .question-result.warning { border-color: #ffd93d; background: rgba(255,217,61,0.1); }
+        .question-result.alert { border-color: #ff6b6b; background: rgba(255,107,107,0.1); }
+        .question-result-title { font-weight: 600; margin-bottom: 8px; }
+        .question-result-answer { background: white; padding: 8px 12px; border-radius: 8px; margin-bottom: 8px; border: 1px solid #eee; }
+        .question-result-analysis { font-size: 0.9em; color: #555; line-height: 1.6; }
+        .element-results-section { margin-bottom: 25px; padding: 20px; border-radius: 15px; }
+        .fire-section { background: rgba(255,107,107,0.1); border: 2px solid rgba(238,90,36,0.3); }
+        .air-section { background: rgba(168,230,207,0.1); border: 2px solid rgba(0,184,148,0.3); }
+        .water-section { background: rgba(116,185,255,0.1); border: 2px solid rgba(9,132,227,0.3); }
+        .earth-section { background: rgba(222,184,135,0.1); border: 2px solid rgba(139,115,85,0.3); }
+        .tikun-personalized { background: white; border-radius: 12px; padding: 15px; margin-bottom: 15px; }
+        .tikun-problem { background: rgba(255,107,107,0.1); padding: 10px; border-radius: 8px; margin-bottom: 10px; }
+        .tikun-solution { background: rgba(152,216,200,0.1); padding: 10px; border-radius: 8px; }
+        .tikun-problem-title { font-weight: 600; color: #ff6b6b; margin-bottom: 5px; }
+        .tikun-solution-title { font-weight: 600; color: var(--mint); margin-bottom: 5px; }
+        .legend-box { background: white; border-radius: 10px; padding: 15px; margin-bottom: 20px; }
+        .legend-item { display: flex; align-items: center; gap: 10px; margin-bottom: 8px; }
+        .legend-color { width: 20px; height: 20px; border-radius: 5px; }
+        .step-cards { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 15px; margin: 20px 0; }
+        .step-card { background: white; border-radius: 15px; padding: 20px; text-align: center; box-shadow: 0 4px 15px rgba(0,0,0,0.1); }
+        .step-number { width: 40px; height: 40px; background: var(--gold); color: white; border-radius: 50%; display: flex; align-items: center; justify-content: center; margin: 0 auto 10px; font-weight: 700; font-size: 1.2em; }
+        .step-text { font-size: 0.9em; font-weight: 500; }
+        .element-summary { background: white; border-radius: 12px; padding: 15px; margin-bottom: 15px; }
+        .element-summary-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 10px; padding-bottom: 10px; border-bottom: 2px dashed #eee; }
+        .element-summary-title { font-weight: 700; font-size: 1.1em; }
+        .element-summary-score { font-size: 1.3em; font-weight: 700; }
+        .element-summary-desc { line-height: 1.7; margin-bottom: 10px; }
+        .general-tikun { background: rgba(212,175,55,0.1); padding: 15px; border-radius: 10px; margin-top: 15px; }
+        .general-tikun-title { font-weight: 600; color: var(--gold); margin-bottom: 10px; }
+        @media (max-width: 550px) { .elements-grid { grid-template-columns: 1fr; } .flip-card { height: 220px; } .tabs { gap: 4px; } .tab { padding: 8px 8px; font-size: 0.7em; } h1 { font-size: 1.6em; } }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="bsd">בס"ד</div>
+        <h1>תִּיקּוּן אַרְבַּעַת הַיְסוֹדוֹת</h1>
+        <p class="subtitle">אש ◆ רוח ◆ מים ◆ עפר</p>
+        <div class="tabs">
+            <button class="tab active" onclick="showTab('home', this)">🏠 מבוא</button>
+            <button class="tab" onclick="showTab('explain', this)">📖 הסבר</button>
+            <button class="tab" onclick="showTab('quiz', this)">📋 אבחון</button>
+            <button class="tab" onclick="showTab('results', this)">📊 תוצאות</button>
+            <button class="tab" onclick="showTab('tikun', this)">✨ תיקון</button>
+            <button class="tab" onclick="showTab('track', this)">📅 מעקב</button>
+            <button class="tab" onclick="showTab('journal', this)">📝 יומן</button>
+        </div>
+
+        <!-- TAB 1: Home -->
+        <div id="home" class="tab-content active">
+            <div class="quote-box"><div class="quote-text">"דַּע מֵאַיִן בָּאתָ וּלְאָן אַתָּה הוֹלֵךְ"</div><div class="quote-source">(פרקי אבות ג', א')</div></div>
+            <div class="card">
+                <div class="intro-section">
+                    <div class="intro-title">🌟 ברוכים הבאים לתיקון ארבעת היסודות</div>
+                    <div class="intro-text">על פי תורת הקבלה והחסידות, כל אדם מורכב מארבעה יסודות רוחניים: <strong>אש, רוח, מים ועפר</strong>. כל יסוד מייצג קבוצה של מידות ותכונות נפש.</div>
+                    <ul class="intro-list">
+                        <li><strong>לזהות</strong> איזה יסוד דורש תיקון</li>
+                        <li><strong>להבין</strong> מהן המידות הקשורות לכל יסוד</li>
+                        <li><strong>לקבל</strong> כלים מעשיים לתיקון</li>
+                        <li><strong>לעקוב</strong> אחרי ההתקדמות שלך</li>
+                    </ul>
+                    <div class="intro-highlight">"אֵיזֶהוּ גִבּוֹר - הַכּוֹבֵשׁ אֶת יִצְרוֹ" (פרקי אבות ד', א')</div>
+                </div>
+                <div class="step-cards">
+                    <div class="step-card"><div class="step-number">1</div><div class="step-text">למד על היסודות</div></div>
+                    <div class="step-card"><div class="step-number">2</div><div class="step-text">מלא אבחון (80 שאלות)</div></div>
+                    <div class="step-card"><div class="step-number">3</div><div class="step-text">קבל תיקון מותאם</div></div>
+                    <div class="step-card"><div class="step-number">4</div><div class="step-text">עקוב יומית</div></div>
+                </div>
+            </div>
+            <p style="text-align:center;margin-bottom:15px;color:#8b7f8e;">לחץ על כל קלף כדי לגלות פרטים</p>
+            <div class="elements-grid">
+                <div class="flip-card fire" onclick="flipCard(this)"><div class="flip-card-inner"><div class="flip-card-front"><div class="element-icon">🔥</div><div class="element-name">אֵשׁ</div><div class="tap-hint">לחץ לפרטים</div></div><div class="flip-card-back"><div class="back-title">🔥 יסוד האש</div><div class="back-section balanced"><div class="section-label">✨ באיזון:</div>להט, מוטיבציה, יצירתיות, אומץ</div><div class="back-section unbalanced"><div class="section-label">⚠️ חוסר איזון:</div>כעס, גאווה, קנאה, חוסר סבלנות</div><div class="back-section tikun"><div class="section-label">💫 התיקון:</div>ענווה, סבלנות, הכרת הטוב</div></div></div></div>
+                <div class="flip-card air" onclick="flipCard(this)"><div class="flip-card-inner"><div class="flip-card-front"><div class="element-icon">💨</div><div class="element-name">רוּחַ</div><div class="tap-hint">לחץ לפרטים</div></div><div class="flip-card-back"><div class="back-title">💨 יסוד הרוח</div><div class="back-section balanced"><div class="section-label">✨ באיזון:</div>תקשורת, חכמה, הקשבה</div><div class="back-section unbalanced"><div class="section-label">⚠️ חוסר איזון:</div>לשון הרע, רכילות, שקרים</div><div class="back-section tikun"><div class="section-label">💫 התיקון:</div>שמירת הלשון, שתיקה</div></div></div></div>
+                <div class="flip-card water" onclick="flipCard(this)"><div class="flip-card-inner"><div class="flip-card-front"><div class="element-icon">🌊</div><div class="element-name">מַיִם</div><div class="tap-hint">לחץ לפרטים</div></div><div class="flip-card-back"><div class="back-title">🌊 יסוד המים</div><div class="back-section balanced"><div class="section-label">✨ באיזון:</div>זרימה, הסתפקות, חסד</div><div class="back-section unbalanced"><div class="section-label">⚠️ חוסר איזון:</div>תאוות, חמדנות, התמכרות</div><div class="back-section tikun"><div class="section-label">💫 התיקון:</div>הסתפקות, נתינה</div></div></div></div>
+                <div class="flip-card earth" onclick="flipCard(this)"><div class="flip-card-inner"><div class="flip-card-front"><div class="element-icon">🌱</div><div class="element-name">עָפָר</div><div class="tap-hint">לחץ לפרטים</div></div><div class="flip-card-back"><div class="back-title">🌱 יסוד העפר</div><div class="back-section balanced"><div class="section-label">✨ באיזון:</div>יציבות, התמדה, אמינות</div><div class="back-section unbalanced"><div class="section-label">⚠️ חוסר איזון:</div>עצלות, עצבות, פסימיות</div><div class="back-section tikun"><div class="section-label">💫 התיקון:</div>שמחה, תנועה, שגרה</div></div></div></div>
+            </div>
+            <div class="btn-group"><button class="btn btn-primary" onclick="document.querySelectorAll('.tab')[2].click()">📋 התחל אבחון</button></div>
+        </div>
+
+        <!-- TAB 2: Explain -->
+        <div id="explain" class="tab-content">
+            <div class="quote-box"><div class="quote-text">"הִסְתַּכֵּל בִּשְׁלֹשָׁה דְבָרִים"</div><div class="quote-source">(פרקי אבות ג', א')</div></div>
+            <div class="card">
+                <div class="section-title">📖 הסבר מפורט על היסודות</div>
+                <div class="tikun-item" style="border-right:4px solid #ee5a24;">
+                    <div class="tikun-header"><span style="font-size:1.5em;">🔥</span><span class="tikun-title">יסוד האש</span></div>
+                    <p style="line-height:1.7;margin-bottom:10px;">יסוד האש מייצג את כוח הרצון והפעולה. <strong>מידות שליליות:</strong> גאווה, כעס, קנאה, חוסר סבלנות, רדיפת כבוד.</p>
+                    <textarea id="explain-fire" placeholder="יש לי משהו להוסיף..."></textarea>
+                </div>
+                <div class="tikun-item" style="border-right:4px solid #00b894;">
+                    <div class="tikun-header"><span style="font-size:1.5em;">💨</span><span class="tikun-title">יסוד הרוח</span></div>
+                    <p style="line-height:1.7;margin-bottom:10px;">יסוד הרוח מייצג את כוח הדיבור. <strong>מידות שליליות:</strong> לשון הרע, רכילות, שקר, הגזמה, דיבור מיותר.</p>
+                    <textarea id="explain-air" placeholder="יש לי משהו להוסיף..."></textarea>
+                </div>
+                <div class="tikun-item" style="border-right:4px solid #0984e3;">
+                    <div class="tikun-header"><span style="font-size:1.5em;">🌊</span><span class="tikun-title">יסוד המים</span></div>
+                    <p style="line-height:1.7;margin-bottom:10px;">יסוד המים מייצג את עולם הרגשות והתאוות. <strong>מידות שליליות:</strong> תאווה, חמדנות, קמצנות, התמכרות.</p>
+                    <textarea id="explain-water" placeholder="יש לי משהו להוסיף..."></textarea>
+                </div>
+                <div class="tikun-item" style="border-right:4px solid #8b7355;">
+                    <div class="tikun-header"><span style="font-size:1.5em;">🌱</span><span class="tikun-title">יסוד העפר</span></div>
+                    <p style="line-height:1.7;margin-bottom:10px;">יסוד העפר מייצג את החיבור לגוף. <strong>מידות שליליות:</strong> עצלות, עצבות, פסימיות, דחיינות, ייאוש.</p>
+                    <textarea id="explain-earth" placeholder="יש לי משהו להוסיף..."></textarea>
+                </div>
+                <div class="btn-group"><button class="btn btn-save" onclick="saveExplain()">💾 שמור</button></div>
+                <div id="explain-saved" class="saved-items"></div>
+            </div>
+        </div>
+
+        <!-- TAB 3: Quiz -->
+        <div id="quiz" class="tab-content">
+            <div class="quote-box"><div class="quote-text">"אֵיזֶהוּ חָכָם - הַלּוֹמֵד מִכָּל אָדָם"</div><div class="quote-source">(פרקי אבות ד', א')</div></div>
+            <div class="card">
+                <div class="section-title">📋 שאלון אבחון מקיף - 80 שאלות</div>
+                <p class="note-hint">ענה בכנות על כל השאלות<br>(שים לב, יתכן חוסר איזון ביותר מיסוד אחד)</p>
+                <div class="legend-box">
+                    <div style="font-weight:600;margin-bottom:10px;">מפתח הניקוד (לכל יסוד 0-60 נקודות):</div>
+                    <div class="legend-item"><div class="legend-color" style="background:var(--mint);"></div><span><strong>0-15:</strong> מאוזן</span></div>
+                    <div class="legend-item"><div class="legend-color" style="background:#ffd93d;"></div><span><strong>16-35:</strong> חוסר איזון קל</span></div>
+                    <div class="legend-item"><div class="legend-color" style="background:#ff6b6b;"></div><span><strong>36-60:</strong> דורש תיקון</span></div>
+                </div>
+                <div class="element-quiz-section" style="border-color: rgba(238,90,36,0.3);"><div class="element-quiz-title"><span>🔥</span> שאלות יסוד האש (20 שאלות)</div><div id="fire-questions"></div></div>
+                <div class="element-quiz-section" style="border-color: rgba(0,184,148,0.3);"><div class="element-quiz-title"><span>💨</span> שאלות יסוד הרוח (20 שאלות)</div><div id="air-questions"></div></div>
+                <div class="element-quiz-section" style="border-color: rgba(9,132,227,0.3);"><div class="element-quiz-title"><span>🌊</span> שאלות יסוד המים (20 שאלות)</div><div id="water-questions"></div></div>
+                <div class="element-quiz-section" style="border-color: rgba(139,115,85,0.3);"><div class="element-quiz-title"><span>🌱</span> שאלות יסוד העפר (20 שאלות)</div><div id="earth-questions"></div></div>
+                <div class="btn-group"><button class="btn btn-primary" onclick="calculateQuiz()">📊 חשב תוצאות</button></div>
+            </div>
+        </div>
+
+        <!-- TAB 4: Results -->
+        <div id="results" class="tab-content">
+            <div class="quote-box"><div class="quote-text">"וְהָאֱמֶת וְהַשָּׁלוֹם אֱהָבוּ"</div><div class="quote-source">(זכריה ח', י"ט)</div></div>
+            <div class="card">
+                <div class="section-title">📊 ניתוח מפורט של התוצאות</div>
+                <div id="no-results-msg" class="note-hint">יש למלא את השאלון בלשונית "אבחון" כדי לראות תוצאות</div>
+                <div id="results-content" style="display:none;">
+                    <div class="results-summary"><div style="font-weight:600;text-align:center;margin-bottom:15px;">סיכום כללי</div><div id="summary-bars"></div></div>
+                    <div id="detailed-results"></div>
+                </div>
+                <div style="margin-top:20px;"><textarea id="results-notes" placeholder="תובנות מהתוצאות..."></textarea><div class="btn-group"><button class="btn btn-save" onclick="saveResults()">💾 שמור</button></div><div id="results-saved" class="saved-items"></div></div>
+            </div>
+        </div>
+
+        <!-- TAB 5: Tikun -->
+        <div id="tikun" class="tab-content">
+            <div class="quote-box"><div class="quote-text">"אֵיזֶהוּ גִבּוֹר - הַכּוֹבֵשׁ אֶת יִצְרוֹ"</div><div class="quote-source">(פרקי אבות ד', א')</div></div>
+            <div class="card">
+                <div class="section-title">✨ תיקון מותאם אישית</div>
+                <div id="no-tikun-msg" class="note-hint">יש למלא את השאלון כדי לקבל תיקון מותאם</div>
+                <div id="personalized-tikun" style="display:none;"></div>
+                <div style="margin-top:20px;"><textarea id="tikun-notes" placeholder="התחייבויות אישיות..."></textarea><div class="btn-group"><button class="btn btn-save" onclick="saveTikun()">💾 שמור</button></div><div id="tikun-saved" class="saved-items"></div></div>
+            </div>
+        </div>
+
+        <!-- TAB 6: Track -->
+        <div id="track" class="tab-content">
+            <div class="quote-box"><div class="quote-text">"הַיּוֹם קָצָר וְהַמְּלָאכָה מְרֻבָּה"</div><div class="quote-source">(פרקי אבות ב', ט"ו)</div></div>
+            <div class="card">
+                <div class="section-title">📅 מעקב יומי</div>
+                <p style="text-align:center;margin-bottom:15px;">תאריך: <strong id="today-date"></strong></p>
+                <div style="margin-bottom:20px;"><div style="font-weight:600;margin-bottom:10px;text-align:center;">איך אתה מרגיש היום?</div><div class="mood-selector"><button class="mood-btn" onclick="selectMood(this,'😊')">😊</button><button class="mood-btn" onclick="selectMood(this,'😐')">😐</button><button class="mood-btn" onclick="selectMood(this,'😔')">😔</button><button class="mood-btn" onclick="selectMood(this,'😤')">😤</button><button class="mood-btn" onclick="selectMood(this,'😰')">😰</button><button class="mood-btn" onclick="selectMood(this,'🥰')">🥰</button></div></div>
+                <div class="element-section"><div class="element-header"><span class="element-emoji">🔥</span><span class="element-label">אש</span></div><div id="track-fire-container" class="notes-container"><textarea class="track-fire-note" placeholder="כעס/גאווה היום?"></textarea></div><button class="btn btn-add" onclick="addNote('track-fire-container','track-fire-note')">+ הוסף</button></div>
+                <div class="element-section"><div class="element-header"><span class="element-emoji">💨</span><span class="element-label">רוח</span></div><div id="track-air-container" class="notes-container"><textarea class="track-air-note" placeholder="דיבור היום?"></textarea></div><button class="btn btn-add" onclick="addNote('track-air-container','track-air-note')">+ הוסף</button></div>
+                <div class="element-section"><div class="element-header"><span class="element-emoji">🌊</span><span class="element-label">מים</span></div><div id="track-water-container" class="notes-container"><textarea class="track-water-note" placeholder="תאוות היום?"></textarea></div><button class="btn btn-add" onclick="addNote('track-water-container','track-water-note')">+ הוסף</button></div>
+                <div class="element-section" style="border:none;"><div class="element-header"><span class="element-emoji">🌱</span><span class="element-label">עפר</span></div><div id="track-earth-container" class="notes-container"><textarea class="track-earth-note" placeholder="אנרגיה היום?"></textarea></div><button class="btn btn-add" onclick="addNote('track-earth-container','track-earth-note')">+ הוסף</button></div>
+                <div style="margin-top:15px;"><textarea id="track-tomorrow" placeholder="מטרה למחר..."></textarea></div>
+                <div class="btn-group"><button class="btn btn-save" onclick="saveTrack()">💾 שמור</button></div>
+                <div id="track-saved" class="saved-items"></div>
+            </div>
+        </div>
+
+        <!-- TAB 7: Journal -->
+        <div id="journal" class="tab-content">
+            <div class="quote-box"><div class="quote-text">"וְהַחָכְמָה מֵאַיִן תִּמָּצֵא"</div><div class="quote-source">(איוב כ"ח, י"ב)</div></div>
+            <div class="card">
+                <div class="section-title">📝 יומן התובנות שלי</div>
+                <div class="element-section"><div class="element-header"><span class="element-emoji">🔥</span><span class="element-label">אש</span></div><textarea id="journal-fire" placeholder="מה גילית על האש שבך?"></textarea></div>
+                <div class="element-section"><div class="element-header"><span class="element-emoji">💨</span><span class="element-label">רוח</span></div><textarea id="journal-air" placeholder="איך הדיבור שלך משפיע?"></textarea></div>
+                <div class="element-section"><div class="element-header"><span class="element-emoji">🌊</span><span class="element-label">מים</span></div><textarea id="journal-water" placeholder="מה היחס שלך לרצונות?"></textarea></div>
+                <div class="element-section" style="border:none;"><div class="element-header"><span class="element-emoji">🌱</span><span class="element-label">עפר</span></div><textarea id="journal-earth" placeholder="מתי מרגיש כבדות?"></textarea></div>
+                <div class="btn-group"><button class="btn btn-save" onclick="saveJournal()">💾 שמור</button></div>
+                <div id="journal-saved" class="saved-items"></div>
+            </div>
+        </div>
+    </div>
+    <div class="toast" id="toast">נשמר! ✨</div>
+
+    <script>
+        var questionsData = {
+            fire: [
+                { id:'f1', text:'כשמישהו פוגע בך:', trait:'כעס', options:[{text:'מתפרץ מיד',score:3},{text:'כעס פנימי',score:2},{text:'מנסה להבין',score:1},{text:'לא מתרגש',score:0}], analysis:{3:'תגובה אימפולסיבית - כעס לא מבוקר',2:'כעס פנימי - יש שליטה חלקית',1:'גישה בוגרת - איזון טוב',0:'שלווה פנימית - מצוין'}, tikun:{problem:'כעס אימפולסיבי',solutions:['נשום 3 נשימות לפני תגובה','אמור: אני בוחר לא לכעוס','צא מהחדר לדקה','זכור: כעס = עבודה זרה']}},
+                { id:'f2', text:'כשאתה מצליח:', trait:'גאווה', options:[{text:'חשוב שידעו',score:3},{text:'מגיע לי הכרה',score:2},{text:'שמח בשקט',score:1},{text:'מייחס לעזרה',score:0}], analysis:{3:'צורך בהכרה - גאווה',2:'צורך בהערכה - יש מקום לענווה',1:'שמחה פנימית - טוב',0:'ענווה אמיתית - מצוין'}, tikun:{problem:'צורך בהכרה',solutions:['אמור ברוך ה\' שעזר לי','עשה מעשה טוב בסתר','שבוע ללא סיפור הצלחות','כתוב רשימת אנשים שעזרו']}},
+                { id:'f3', text:'כשמישהו מצליח יותר:', trait:'קנאה', options:[{text:'תחרותיות חזקה',score:3},{text:'קצת מפריע',score:2},{text:'מנסה ללמוד',score:1},{text:'שמח באמת',score:0}], analysis:{3:'קנאה חזקה',2:'קנאה קלה',1:'גישה חיובית',0:'עין טובה'}, tikun:{problem:'קנאה בהצלחת אחרים',solutions:['ברך אותו בלב','הצלחתו לא גורעת ממך','ברך 3 אנשים ביום','כתוב 10 דברים שיש לך']}},
+                { id:'f4', text:'כשצריך לחכות בתור:', trait:'סבלנות', options:[{text:'מתעצבן',score:3},{text:'קשה להמתין',score:2},{text:'מנצל הזמן',score:1},{text:'ממתין בשלווה',score:0}], analysis:{3:'חוסר סבלנות קיצוני',2:'קושי בהמתנה',1:'ניצול זמן - טוב',0:'סבלנות - מצוין'}, tikun:{problem:'חוסר סבלנות',solutions:['קרא תהילים בהמתנה','נשום וספור עד 10','ההמתנה היא מלמעלה','תפילה קצרה בכל המתנה']}},
+                { id:'f5', text:'כשמבקרים אותך:', trait:'גאווה', options:[{text:'מתקיף חזרה',score:3},{text:'פגוע ומתגונן',score:2},{text:'בוחן הביקורת',score:1},{text:'מודה על המשוב',score:0}], analysis:{3:'תגובת התקפה - גאווה',2:'התגוננות - רגישות',1:'פתיחות - בריא',0:'קבלה בשמחה - ענווה'}, tikun:{problem:'קושי לקבל ביקורת',solutions:['אמור תודה שאתה אומר','ביקורת = מתנה להשתפר','יש 1% אמת בביקורת?','בקש ביקורת פעם בשבוע']}},
+                { id:'f6', text:'ביחס לכבוד:', trait:'גאווה', options:[{text:'צריך כבוד',score:3},{text:'חשוב שיעריכו',score:2},{text:'נעים אך לא חיוני',score:1},{text:'לא מחפש כבוד',score:0}], analysis:{3:'תלות בכבוד - גאווה',2:'צורך בהערכה',1:'יחס בריא',0:'עצמאות - ענווה'}, tikun:{problem:'תלות בכבוד',solutions:['כבוד אמיתי = כבוד שמים','עשה טוב בלי שידעו','מה היית עושה אם לא רואים?','שבוע ללא ציפייה לתודה']}},
+                { id:'f7', text:'כשדברים לא כמתוכנן:', trait:'כעס', options:[{text:'כועס ומאשים',score:3},{text:'מתוסכל מאוד',score:2},{text:'מחפש פתרון',score:1},{text:'מקבל בשלום',score:0}], analysis:{3:'האשמה וכעס - חוסר קבלה',2:'תסכול - עבודה נדרשת',1:'גמישות - בריא',0:'קבלה - גם זו לטובה'}, tikun:{problem:'כעס כשדברים משתבשים',solutions:['אמור גם זו לטובה','ה\' מנהל את העולם','מה ללמוד מזה?','כתוב 3 דברים טובים מתקלות']}},
+                { id:'f8', text:'בוויכוח:', trait:'גאווה', options:[{text:'חייב לנצח',score:3},{text:'קשה לוותר',score:2},{text:'מקבל דעה אחרת',score:1},{text:'מעדיף שלום',score:0}], analysis:{3:'צורך לנצח - גאווה',2:'עקשנות',1:'פתיחות - טוב',0:'שלום עדיף - מצוין'}, tikun:{problem:'צורך לנצח בוויכוחים',solutions:['אהרן אוהב שלום','שלום או צדק?','ותר גם אם צודק','אמור אולי אתה צודק']}},
+                { id:'f9', text:'כשחותכים אותך בנהיגה:', trait:'כעס', options:[{text:'צועק/תנועה כעוסה',score:3},{text:'כעס פנימי חזק',score:2},{text:'נושם ונרגע',score:1},{text:'לא מפריע',score:0}], analysis:{3:'אגרסיביות - כעס לא מבוקר',2:'כעס פנימי',1:'הרגעה - טוב',0:'שלווה - מצוין'}, tikun:{problem:'כעס בנהיגה',solutions:['אולי ממהר לחולה','שיר שמח ברכב','ברך שיגיע בשלום','אמור אני בוחר שלווה']}},
+                { id:'f10', text:'ביחס להישגי אחרים:', trait:'קנאה', options:[{text:'צריך להשיג יותר',score:3},{text:'לפעמים קנאה',score:2},{text:'משתדל לשמוח',score:1},{text:'שמח באמת',score:0}], analysis:{3:'השוואה תחרותית - קנאה',2:'קנאה מזדמנת',1:'מאמץ לשמוח - טוב',0:'עין טובה - מצוין'}, tikun:{problem:'קנאה בהישגים',solutions:['קנאת סופרים תרבה חכמה','במה אתה טוב?','חשוב על ברכה שיש לך','מה ללמוד מהצלחתו?']}},
+                { id:'f11', text:'כשלא מקבל מה שרצית:', trait:'כעס', options:[{text:'כועס מאוד',score:3},{text:'מאוכזב',score:2},{text:'מקבל ומתקדם',score:1},{text:'סומך על ה\'',score:0}], analysis:{3:'כעס על אי קבלה',2:'אכזבה - טבעי אך יש לעבוד',1:'קבלה - בוגר',0:'אמונה - גבוה'}, tikun:{problem:'כעס כשלא מקבל',solutions:['לא כל רצון = צורך','ה\' יודע מה טוב לך','חכה - אולי יגיע','כתוב מה כן קיבלת']}},
+                { id:'f12', text:'כשעושים לך עוול:', trait:'כעס', options:[{text:'נוקם',score:3},{text:'זוכר לעולם',score:2},{text:'מוחל בקושי',score:1},{text:'מוחל וממשיך',score:0}], analysis:{3:'נקמנות - כעס עמוק',2:'טינה - לעבוד על סליחה',1:'מחילה בקושי - בדרך',0:'מחילה שלמה - גדול'}, tikun:{problem:'קושי למחול',solutions:['נקמה = שתי קברים','לסלוח = לשחרר את עצמך','התפלל עליו','כתוב מכתב סליחה (לא לשלוח)']}},
+                { id:'f13', text:'כשמישהו לא מכבד אותך:', trait:'גאווה', options:[{text:'פגוע מאוד',score:3},{text:'מפריע לי',score:2},{text:'לא משנה',score:1},{text:'מבין אותו',score:0}], analysis:{3:'פגיעות מחוסר כבוד - גאווה',2:'רגישות לכבוד',1:'אדישות - טוב',0:'הבנה - ענווה'}, tikun:{problem:'פגיעות מחוסר כבוד',solutions:['כבודך לא תלוי באחרים','אולי לא התכוון','שחרר את הצורך בכבוד','זה אומר עליו, לא עליך']}},
+                { id:'f14', text:'כשאתה צודק והוא טועה:', trait:'גאווה', options:[{text:'חייב להוכיח',score:3},{text:'קשה לשתוק',score:2},{text:'מניח לו',score:1},{text:'לא משנה',score:0}], analysis:{3:'צורך להוכיח צדקה',2:'קושי לשתוק',1:'ויתור - טוב',0:'אדישות לצדקה - מצוין'}, tikun:{problem:'צורך להוכיח צדקה',solutions:['להיות צודק או להיות בשלום?','לא כל קרב שווה','שתיקה = חכמה','תן לו לגלות בעצמו']}},
+                { id:'f15', text:'כשמישהו מצליח במה שנכשלת:', trait:'קנאה', options:[{text:'קנאה חזקה',score:3},{text:'קשה לי',score:2},{text:'לומד ממנו',score:1},{text:'שמח עבורו',score:0}], analysis:{3:'קנאה חריפה',2:'קושי רגשי',1:'למידה - חיובי',0:'שמחה אמיתית - גדול'}, tikun:{problem:'קנאה בהצלחה שנכשלת בה',solutions:['כל אחד בדרכו','הצלחתך תבוא בזמנה','מה ללמוד מהצלחתו?','ברך אותו בכנות']}},
+                { id:'f16', text:'כשמזלזלים בעבודתך:', trait:'כעס', options:[{text:'כועס מאוד',score:3},{text:'פגוע',score:2},{text:'לוקח לתשומת לב',score:1},{text:'לא משנה',score:0}], analysis:{3:'כעס על זלזול',2:'פגיעות',1:'פתיחות - טוב',0:'אדישות - מצוין'}, tikun:{problem:'כעס על זלזול',solutions:['אתה יודע מה עשית','לא כולם יבינו','עשית לשם שמים?','שחרר את הצורך בהערכה']}},
+                { id:'f17', text:'כשמפריעים לך:', trait:'כעס', options:[{text:'מתפרץ',score:3},{text:'מתעצבן',score:2},{text:'מבקש בנימוס',score:1},{text:'מקבל בהבנה',score:0}], analysis:{3:'התפרצות - כעס',2:'עצבנות',1:'תקשורת נכונה',0:'קבלה - מצוין'}, tikun:{problem:'כעס כשמפריעים',solutions:['הוא לא יודע שמפריע','בקש בנימוס','נשום לפני תגובה','אולי זו הזדמנות']}},
+                { id:'f18', text:'כשאתה בלחץ:', trait:'כעס', options:[{text:'כועס על כולם',score:3},{text:'עצבני',score:2},{text:'מתמודד',score:1},{text:'נשאר רגוע',score:0}], analysis:{3:'כעס בלחץ',2:'עצבנות בלחץ',1:'התמודדות',0:'רוגע בלחץ - מצוין'}, tikun:{problem:'כעס בלחץ',solutions:['הלחץ הוא שלך','אל תפרוק על אחרים','נשימות עמוקות','התפלל לעזרה']}},
+                { id:'f19', text:'כשמישהו מקבל קרדיט על עבודתך:', trait:'קנאה', options:[{text:'זועם',score:3},{text:'כועס',score:2},{text:'מתעלם',score:1},{text:'לא משנה',score:0}], analysis:{3:'זעם על גניבת קרדיט',2:'כעס',1:'התעלמות - טוב',0:'אדישות - גדול'}, tikun:{problem:'כעס על גניבת קרדיט',solutions:['ה\' יודע מי עשה','אין צורך בקרדיט','השכר האמיתי למעלה','עשית בשביל מה?']}},
+                { id:'f20', text:'כשמישהו מדבר עליך רע:', trait:'כעס', options:[{text:'רוצה להתנקם',score:3},{text:'כועס מאוד',score:2},{text:'מנסה להבין',score:1},{text:'מוחל',score:0}], analysis:{3:'נקמנות',2:'כעס חזק',1:'הבנה - טוב',0:'מחילה - גדול'}, tikun:{problem:'כעס על דיבור רע',solutions:['אולי יש בזה אמת','זה מכפר על עוונות','התפלל עליו','שחרר ותמשיך']}},
+            ],
+            air: [
+                { id:'a1', text:'כששומע משהו על מישהו:', trait:'רכילות', options:[{text:'ממהר לספר',score:3},{text:'קשה לשמור',score:2},{text:'בודק אם מותר',score:1},{text:'שומר לעצמי',score:0}], analysis:{3:'מיהרון לספר - רכילות',2:'קושי לשמור מידע',1:'בדיקה - אחראי',0:'שמירה - מצוין'}, tikun:{problem:'מיהרון לספר',solutions:['הייתי רוצה שיספרו עליי?','אם לא תועלת - אל תספר','24 שעות המתנה','למד הלכות שמירת הלשון']}},
+                { id:'a2', text:'כשנפגעת, מספר לאחרים?', trait:'רכילות', options:[{text:'לכולם',score:3},{text:'לחברים',score:2},{text:'רק לעצה',score:1},{text:'לא מספר',score:0}], analysis:{3:'לספר לכולם - רכילות',2:'לחברים - עדיין רכילות',1:'לעצה - מותר בזהירות',0:'שמירה - מצוין'}, tikun:{problem:'סיפור פגיעות',solutions:['דבר איתו ישירות','עצה - רק לרב/יועץ','לספר = לפגוע בעצמך שוב','כתוב ביומן במקום']}},
+                { id:'a3', text:'כמה אתה מדבר ביום?', trait:'דיבור', options:[{text:'מאוד הרבה',score:3},{text:'יותר מממוצע',score:2},{text:'סבירה',score:1},{text:'מעדיף להקשיב',score:0}], analysis:{3:'דיבור מרובה',2:'דיבור יתר',1:'כמות סבירה',0:'הקשבה - טוב'}, tikun:{problem:'דיבור מרובה',solutions:['האם זה צריך להיאמר?','שעה שתיקה ביום','ספור עד 3 לפני דיבור','סייג לחכמה שתיקה']}},
+                { id:'a4', text:'מגזים בסיפורים?', trait:'שקר', options:[{text:'לעיתים קרובות',score:3},{text:'לפעמים מייפה',score:2},{text:'נדיר',score:1},{text:'מקפיד על דיוק',score:0}], analysis:{3:'הגזמה תכופה - שקר',2:'ייפוי - בעייתי',1:'נדיר - סביר',0:'דיוק - אמת'}, tikun:{problem:'הגזמה בסיפורים',solutions:['התחייב: בדיוק כמו שהיה','תקן מיד אם הגזמת','חותמו של ה\' - אמת','שבוע דיוק מוחלט']}},
+                { id:'a5', text:'בקבוצה:', trait:'דיבור', options:[{text:'מדבר הכי הרבה',score:3},{text:'משתתף הרבה',score:2},{text:'כשיש מה להגיד',score:1},{text:'בעיקר מקשיב',score:0}], analysis:{3:'שליטה בשיחות',2:'השתתפות רבה',1:'דיבור ממוקד - טוב',0:'הקשבה - מצוין'}, tikun:{problem:'שליטה בשיחות',solutions:['תן לאחרים 80%','ספור דיבור vs הקשבה','שאל במקום לספר','כשמדבר לא לומד']}},
+                { id:'a6', text:'מדבר לא יפה על אנשים?', trait:'לשון הרע', options:[{text:'הרבה',score:3},{text:'לפעמים',score:2},{text:'נדיר ומתחרט',score:1},{text:'נמנע',score:0}], analysis:{3:'לשון הרע חמורה',2:'לשון הרע בלי לשים לב',1:'נדיר עם חרטה - מודעות',0:'הימנעות - שמירת הלשון'}, tikun:{problem:'דיבור שלילי',solutions:['הייתי אומר בפניו?','2 הלכות שמירת הלשון ביום','אמור טוב במקום','יום זהירות בשבוע']}},
+                { id:'a7', text:'כשמספרים לך סוד:', trait:'רכילות', options:[{text:'קשה לשמור',score:3},{text:'נשמט לפעמים',score:2},{text:'שומר בקושי',score:1},{text:'שומר לחלוטין',score:0}], analysis:{3:'קושי בסודות - בעיית אמון',2:'נשמט - הפרת אמון',1:'שומר בקושי - מאמץ',0:'שמירה מוחלטת - נאמנות'}, tikun:{problem:'קושי לשמור סודות',solutions:['צא מהחדר כשדחף לספר','הוא סמך עליך','כתוב ביומן במקום','מה מרוויח מלספר?']}},
+                { id:'a8', text:'רשתות חברתיות:', trait:'דיבור', options:[{text:'כל הזמן',score:3},{text:'הרבה פעמים',score:2},{text:'כמה פעמים',score:1},{text:'רק כשצריך',score:0}], analysis:{3:'התמכרות לרשתות',2:'שימוש מרובה',1:'שימוש מתון',0:'שימוש ממוקד'}, tikun:{problem:'שימוש מרובה ברשתות',solutions:['זמנים קבועים בלבד','מחק אפליקציות','מה אתה מחפש?','יום בלי רשתות בשבוע']}},
+                { id:'a9', text:'כשמעביר מסר:', trait:'שקר', options:[{text:'מוסיף פרשנות',score:3},{text:'משתנה בדרך',score:2},{text:'משתדל לדייק',score:1},{text:'בדיוק מה שנאמר',score:0}], analysis:{3:'הוספת פרשנות - בעייתי',2:'שינויים - טלפון שבור',1:'מאמץ לדיוק - טוב',0:'העברה מדויקת - נאמנות'}, tikun:{problem:'שינוי מסרים',solutions:['אמור הוא אמר בדיוק','אם לא בטוח - בדוק','הימנע מפרשנות','מסר משתנה = ריבים']}},
+                { id:'a10', text:'כשכועס על מישהו:', trait:'רכילות', options:[{text:'מספר לכולם',score:3},{text:'חייב לספר למישהו',score:2},{text:'מדבר איתו ישירות',score:1},{text:'מעבד לבד',score:0}], analysis:{3:'לספר לכולם - רכילות',2:'צורך לספר - בעייתי',1:'דיבור ישיר - נכון',0:'עיבוד עצמי - בגרות'}, tikun:{problem:'סיפור כשכועס',solutions:['דבר איתו לא עליו','חכה 24 שעות','כתוב ביומן','לספר יפתור או יחמיר?']}},
+                { id:'a11', text:'האם אתה משקר?', trait:'שקר', options:[{text:'לעיתים קרובות',score:3},{text:'שקרים לבנים',score:2},{text:'נדיר מאוד',score:1},{text:'לעולם לא',score:0}], analysis:{3:'שקר תכוף',2:'שקרים לבנים - עדיין שקר',1:'נדיר - טוב',0:'אמת מוחלטת - מצוין'}, tikun:{problem:'שקר',solutions:['שקר לבן = שקר','חותמו של ה\' אמת','האמת משחררת','שבוע אמת מוחלטת']}},
+                { id:'a12', text:'מפריע לאחרים כשמדברים?', trait:'דיבור', options:[{text:'כן הרבה',score:3},{text:'לפעמים',score:2},{text:'נדיר',score:1},{text:'לא',score:0}], analysis:{3:'הפרעה תכופה',2:'הפרעה לפעמים',1:'נדיר - טוב',0:'לא מפריע - מצוין'}, tikun:{problem:'הפרעה לאחרים',solutions:['חכה שיסיים','דעתך יכולה לחכות','הקשב באמת','ספור עד 3 אחרי שסיים']}},
+                { id:'a13', text:'מדבר על עצמך הרבה?', trait:'דיבור', options:[{text:'כן מאוד',score:3},{text:'די הרבה',score:2},{text:'לא יותר מדי',score:1},{text:'מעדיף לשאול',score:0}], analysis:{3:'דיבור על עצמו - אגוצנטריות',2:'די הרבה',1:'סביר',0:'שואל אחרים - מצוין'}, tikun:{problem:'דיבור על עצמך',solutions:['שאל על האחר','לא כל מחשבה צריכה להיאמר','הקשב יותר','אנשים אוהבים מקשיבים']}},
+                { id:'a14', text:'מעביר שמועות?', trait:'רכילות', options:[{text:'כן',score:3},{text:'לפעמים',score:2},{text:'נדיר',score:1},{text:'לא',score:0}], analysis:{3:'העברת שמועות - רכילות',2:'לפעמים',1:'נדיר - טוב',0:'לא - מצוין'}, tikun:{problem:'העברת שמועות',solutions:['שמועה = לא בדוק','אל תעביר אם לא בטוח','זה יכול להזיק','עצור את השרשרת']}},
+                { id:'a15', text:'מתלונן הרבה?', trait:'דיבור', options:[{text:'כן מאוד',score:3},{text:'די הרבה',score:2},{text:'לפעמים',score:1},{text:'כמעט לא',score:0}], analysis:{3:'תלונות רבות',2:'די הרבה',1:'לפעמים - סביר',0:'כמעט לא - חיובי'}, tikun:{problem:'תלונות מרובות',solutions:['תלונה לא משנה מצב','מה טוב בסיטואציה?','החלף תלונה בהודיה','שבוע ללא תלונות']}},
+                { id:'a16', text:'מבטיח ולא מקיים?', trait:'שקר', options:[{text:'לעיתים קרובות',score:3},{text:'לפעמים',score:2},{text:'נדיר',score:1},{text:'תמיד מקיים',score:0}], analysis:{3:'הבטחות ריקות',2:'לפעמים',1:'נדיר - טוב',0:'מקיים - אמינות'}, tikun:{problem:'אי קיום הבטחות',solutions:['אל תבטיח אם לא בטוח','הבטחה = נדר','עדיף פחות הבטחות','רשום הבטחות ועקוב']}},
+                { id:'a17', text:'מדבר בזמן תפילה/שיעור?', trait:'דיבור', options:[{text:'כן הרבה',score:3},{text:'לפעמים',score:2},{text:'נדיר',score:1},{text:'לא',score:0}], analysis:{3:'דיבור בקדושה - חמור',2:'לפעמים',1:'נדיר - טוב',0:'לא - כבוד'}, tikun:{problem:'דיבור בזמן קדושה',solutions:['זה זמן של ה\'','כבד את המקום','שב רחוק מחברים','תפילה = שיחה עם ה\'']}},
+                { id:'a18', text:'אומר דברים שמתחרט?', trait:'דיבור', options:[{text:'לעיתים קרובות',score:3},{text:'לפעמים',score:2},{text:'נדיר',score:1},{text:'כמעט לא',score:0}], analysis:{3:'חרטה תכופה - דיבור פזיז',2:'לפעמים',1:'נדיר - שליטה',0:'כמעט לא - מצוין'}, tikun:{problem:'אמירות שמתחרט',solutions:['חשוב לפני שמדבר','ספור עד 5','האם זה בונה?','מילים לא חוזרות']}},
+                { id:'a19', text:'מחמיא כדי להשיג משהו?', trait:'שקר', options:[{text:'כן',score:3},{text:'לפעמים',score:2},{text:'נדיר',score:1},{text:'לא',score:0}], analysis:{3:'חנופה - שקר',2:'לפעמים',1:'נדיר - טוב',0:'לא - כנות'}, tikun:{problem:'חנופה',solutions:['חנופה = שקר','מחמאה כנה בלבד','מה המניע שלך?','דבר אמת גם אם קשה']}},
+                { id:'a20', text:'מדבר על אנשים כשהם לא שם?', trait:'לשון הרע', options:[{text:'כן הרבה',score:3},{text:'לפעמים',score:2},{text:'נדיר',score:1},{text:'רק טוב',score:0}], analysis:{3:'דיבור על נעדרים - לשון הרע',2:'לפעמים',1:'נדיר - טוב',0:'רק טוב - מצוין'}, tikun:{problem:'דיבור על נעדרים',solutions:['הייתי אומר בפניו?','דבר טוב או שתוק','הם לא יכולים להגן','זכור את נשמתם']}},
+            ],
+            water: [
+                { id:'w1', text:'ביחס לאוכל:', trait:'תאווה', options:[{text:'חושב כל הזמן',score:3},{text:'קשה לעצור',score:2},{text:'אוכל כשרעב',score:1},{text:'במידה ושליטה',score:0}], analysis:{3:'עיסוק באוכל - תאווה',2:'קושי לעצור',1:'אכילה טבעית',0:'שליטה - מצוין'}, tikun:{problem:'תאוות אכילה',solutions:['אכול על שולחן בלבד','האם באמת רעב?','צום מממתקים לשבוע','ברך לפני ואחרי']}},
+                { id:'w2', text:'כשרואה משהו לקנות:', trait:'תאווה', options:[{text:'חייב עכשיו',score:3},{text:'קשה להתאפק',score:2},{text:'שוקל אם צריך',score:1},{text:'רק מתוכנן',score:0}], analysis:{3:'קניות אימפולסיביות',2:'קושי להתאפק',1:'שיקול - טוב',0:'תכנון - משמעת'}, tikun:{problem:'קניות אימפולסיביות',solutions:['כלל 48 שעות','אזכור עוד חודש?','צא בלי לקנות','רשימה ודבוק בה']}},
+                { id:'w3', text:'כשרואה שלמישהו יש משהו יפה:', trait:'חמדנות', options:[{text:'חייב שיהיה גם',score:3},{text:'מרגיש חסר',score:2},{text:'שמח עבורו',score:1},{text:'לא משפיע',score:0}], analysis:{3:'קנאה בממון',2:'תחושת חוסר',1:'שמחה לזולת - עין טובה',0:'אדישות - שלום פנימי'}, tikun:{problem:'קנאה בחפצים',solutions:['ברך אותו בלב','מה שצריך - תקבל','רשימת דברים שיש לך','תן מתנה למי שיש לו יותר']}},
+                { id:'w4', text:'ביחס לכסף:', trait:'חמדנות', options:[{text:'רוצה יותר ויותר',score:3},{text:'תמיד חסר',score:2},{text:'מסתדר',score:1},{text:'מרוצה',score:0}], analysis:{3:'חמדנות',2:'חוסר הסתפקות',1:'הסתדרות - סביר',0:'הסתפקות - מצוין'}, tikun:{problem:'רצון בלתי מסופק לכסף',solutions:['מודה אני על כל צרכי','רשימת ברכות','צדקה 10%','איזהו עשיר השמח בחלקו']}},
+                { id:'w5', text:'לתת צדקה/מתנות:', trait:'קמצנות', options:[{text:'קשה מאוד',score:3},{text:'נותן בקושי',score:2},{text:'בשמחה כשצריך',score:1},{text:'אוהב לתת',score:0}], analysis:{3:'קמצנות',2:'נתינה בקושי',1:'נתינה בשמחה - טוב',0:'אהבת נתינה - חסד'}, tikun:{problem:'קושי לתת',solutions:['מטבע לצדקה כל יום','כסף שנותנים נשמר','מתנה בלי סיבה','נתינה מרחיבה הלב']}},
+                { id:'w6', text:'כשעצוב/לחוץ:', trait:'התמכרות', options:[{text:'אוכל/קניות/מסכים',score:3},{text:'לפעמים נחמה גשמית',score:2},{text:'דרכים בריאות',score:1},{text:'תפילה/שיחה',score:0}], analysis:{3:'התמכרות רגשית',2:'נחמה גשמית',1:'דרכים בריאות - מודעות',0:'פנייה רוחנית - איזון'}, tikun:{problem:'נחמות גשמיות בלחץ',solutions:['הליכה במקום אכילה','טלפון לחבר','תפילה קצרה','כתוב ביומן']}},
+                { id:'w7', text:'הנאות גשמיות:', trait:'תאווה', options:[{text:'חי בשבילן',score:3},{text:'חשוב ליהנות',score:2},{text:'במידה',score:1},{text:'מעדיף רוחניות',score:0}], analysis:{3:'תאווה חזקה',2:'חשיבות להנאה',1:'מידה - איזון',0:'רוחניות - גבוה'}, tikun:{problem:'התמקדות בגשמיות',solutions:['מצא הנאה רוחנית','מקרב או מרחיק מה\'?','החלף גשמי ברוחני','גשמי = רגעי, רוחני = נצחי']}},
+                { id:'w8', text:'כשרוצה משהו:', trait:'תאווה', options:[{text:'לא יכול לחכות',score:3},{text:'קשה להמתין',score:2},{text:'יכול להמתין',score:1},{text:'בודק אם צריך',score:0}], analysis:{3:'תאווה מיידית',2:'קושי בהמתנה',1:'שליטה - טוב',0:'בדיקת צורך - חכמה'}, tikun:{problem:'קושי להמתין',solutions:['חכה יום','צריך או רוצה?','דחה סיפוק פעם ביום','שולט ברצונות = שולט בחיים']}},
+                { id:'w9', text:'לגבי מה שיש לך:', trait:'הסתפקות', options:[{text:'תמיד חסר',score:3},{text:'רוצה יותר',score:2},{text:'מרוצה רוב הזמן',score:1},{text:'מאוד מודה',score:0}], analysis:{3:'חוסר הסתפקות',2:'רצון ביותר',1:'שביעות רצון - טוב',0:'הכרת הטוב - מצוין'}, tikun:{problem:'תחושת חוסר',solutions:['3 דברים להודות בוקר וערב','בקר מי שיש לו פחות','אמור ברוך ה\' על כל טוב','איזהו עשיר השמח בחלקו']}},
+                { id:'w10', text:'התמכרויות:', trait:'התמכרות', options:[{text:'יש לי',score:3},{text:'קשה לשלוט',score:2},{text:'לפעמים קשה',score:1},{text:'שולט',score:0}], analysis:{3:'התמכרות מודעת',2:'קושי בשליטה',1:'קשיים מזדמנים',0:'שליטה - כוח רצון'}, tikun:{problem:'התמכרויות',solutions:['זהה והודה','מצא הטריגר','החלף בחיובי','עזרה מקצועית']}},
+                { id:'w11', text:'בבופה/אירוע עם אוכל:', trait:'תאווה', options:[{text:'אוכל עד שרע',score:3},{text:'קשה לעצור',score:2},{text:'אוכל בשליטה',score:1},{text:'לוקח מעט',score:0}], analysis:{3:'אכילת יתר',2:'קושי לעצור',1:'שליטה - טוב',0:'מעט - מצוין'}, tikun:{problem:'אכילת יתר באירועים',solutions:['צלחת קטנה אחת','שב רחוק מהאוכל','אכול לאט','זכור: לא חייב לסיים']}},
+                { id:'w12', text:'קניות אונליין:', trait:'תאווה', options:[{text:'קונה הרבה מיותר',score:3},{text:'לפעמים מתפתה',score:2},{text:'רק מתוכנן',score:1},{text:'כמעט לא',score:0}], analysis:{3:'קניות מיותרות',2:'פיתוי',1:'תכנון - טוב',0:'כמעט לא - שליטה'}, tikun:{problem:'קניות אונליין מיותרות',solutions:['מחק פרטי תשלום','רשימה לפני','האם צריך או רוצה?','חכה 3 ימים לפני קנייה']}},
+                { id:'w13', text:'כשיש מבצע:', trait:'חמדנות', options:[{text:'חייב לנצל',score:3},{text:'קשה להתנגד',score:2},{text:'רק אם צריך',score:1},{text:'לא משנה',score:0}], analysis:{3:'כפייתיות במבצעים',2:'קושי להתנגד',1:'רק אם צריך - טוב',0:'אדישות - שליטה'}, tikun:{problem:'כפייתיות במבצעים',solutions:['מבצע על מה שלא צריך = בזבוז','צריך את זה?','רשימה קבועה','לא כל מבצע שווה']}},
+                { id:'w14', text:'ביחס לחיסכון:', trait:'חמדנות', options:[{text:'לא חוסך',score:3},{text:'קשה לחסוך',score:2},{text:'חוסך לפעמים',score:1},{text:'חוסך בקביעות',score:0}], analysis:{3:'חוסר חיסכון',2:'קושי',1:'לפעמים - סביר',0:'בקביעות - משמעת'}, tikun:{problem:'קושי לחסוך',solutions:['הוראת קבע לחיסכון','קודם חיסכון, אח"כ הוצאות','10% מכל הכנסה','חיסכון = חירות עתידית']}},
+                { id:'w15', text:'כשמישהו לוקח ממך:', trait:'קמצנות', options:[{text:'קשה מאוד',score:3},{text:'מפריע',score:2},{text:'נותן בלב שלם',score:1},{text:'שמח לתת',score:0}], analysis:{3:'קמצנות',2:'מפריע - לעבוד',1:'לב שלם - טוב',0:'שמחה - חסד'}, tikun:{problem:'קושי כשלוקחים',solutions:['זה לא באמת שלך','תן יותר ממה שמבקשים','נתינה = קבלה','ה\' יחזיר לך']}},
+                { id:'w16', text:'מסכים (טלפון/טלוויזיה):', trait:'התמכרות', options:[{text:'שעות רבות',score:3},{text:'יותר מדי',score:2},{text:'זמן סביר',score:1},{text:'מעט',score:0}], analysis:{3:'התמכרות למסכים',2:'יותר מדי',1:'סביר',0:'מעט - שליטה'}, tikun:{problem:'התמכרות למסכים',solutions:['הגדר זמן מקסימלי','אזורים ללא מסך','שעה לפני שינה ללא מסך','מצא תחביב אחר']}},
+                { id:'w17', text:'אוכל רגשי:', trait:'תאווה', options:[{text:'תמיד',score:3},{text:'לעיתים קרובות',score:2},{text:'לפעמים',score:1},{text:'לא',score:0}], analysis:{3:'אכילה רגשית תמידית',2:'לעיתים קרובות',1:'לפעמים - סביר',0:'לא - שליטה'}, tikun:{problem:'אכילה רגשית',solutions:['זהה את הרגש','מצא פתרון אחר','שתה מים קודם','התקשר לחבר']}},
+                { id:'w18', text:'משווה את עצמך לאחרים בכסף:', trait:'חמדנות', options:[{text:'תמיד',score:3},{text:'לעיתים',score:2},{text:'נדיר',score:1},{text:'לא',score:0}], analysis:{3:'השוואה תמידית',2:'לעיתים',1:'נדיר - טוב',0:'לא - שלום פנימי'}, tikun:{problem:'השוואה כספית',solutions:['לכל אחד המסלול שלו','השוואה = אומללות','התמקד במה שיש לך','עשיר = מרוצה']}},
+                { id:'w19', text:'מרגיש ריק בלי קניות/אוכל:', trait:'התמכרות', options:[{text:'כן מאוד',score:3},{text:'לפעמים',score:2},{text:'נדיר',score:1},{text:'לא',score:0}], analysis:{3:'ריקנות ללא גשמיות',2:'לפעמים',1:'נדיר - טוב',0:'לא - מלא מבפנים'}, tikun:{problem:'ריקנות בלי גשמיות',solutions:['מצא משמעות פנימית','תחביב רוחני','עזרה לאחרים','התבוננות ותפילה']}},
+                { id:'w20', text:'נהנה ממה שיש או רוצה יותר:', trait:'הסתפקות', options:[{text:'תמיד רוצה יותר',score:3},{text:'לרוב רוצה יותר',score:2},{text:'נהנה לרוב',score:1},{text:'נהנה ומודה',score:0}], analysis:{3:'חוסר הסתפקות מוחלט',2:'לרוב רוצה יותר',1:'נהנה לרוב - טוב',0:'הכרת הטוב - מצוין'}, tikun:{problem:'חוסר הסתפקות',solutions:['התמקד בהווה','יש לך יותר מרוב העולם','תודה על כל דבר','שמחה במה שיש = עושר']}},
+            ],
+            earth: [
+                { id:'e1', text:'כשצריך לקום בבוקר:', trait:'עצלות', options:[{text:'דוחה הרבה פעמים',score:3},{text:'קשה לקום',score:2},{text:'נודניק אחד',score:1},{text:'קם מיד',score:0}], analysis:{3:'עצלות בקימה',2:'קושי',1:'נודניק אחד - סביר',0:'קימה מיידית - זריזות'}, tikun:{problem:'קושי לקום',solutions:['שעון מעורר רחוק','בגדים מוכנים','סיבה לקום','מודה אני וקום']}},
+                { id:'e2', text:'משימה שצריך לעשות:', trait:'דחיינות', options:[{text:'דוחה לרגע אחרון',score:3},{text:'קשה להתחיל',score:2},{text:'בזמן סביר',score:1},{text:'מיד',score:0}], analysis:{3:'דחיינות קיצונית',2:'קושי בהתחלה',1:'ביצוע סביר',0:'ביצוע מיידי - זריזות'}, tikun:{problem:'דחיינות',solutions:['כלל 2 דקות - עשה עכשיו','חלק ל-5 צעדים','התחל ב-5 דקות','תגמול אחרי סיום']}},
+                { id:'e3', text:'איך מרגיש ברוב הימים:', trait:'עצבות', options:[{text:'כבד ועייף',score:3},{text:'חסר אנרגיה',score:2},{text:'סביר',score:1},{text:'אנרגטי ושמח',score:0}], analysis:{3:'כבדות - עפר כבד',2:'חוסר אנרגיה',1:'סביר',0:'אנרגיה ושמחה - מצוין'}, tikun:{problem:'כבדות ועייפות',solutions:['10 דקות הליכה','מוזיקה משמחת','אוויר פתוח ושמש','בדוק שינה ותזונה']}},
+                { id:'e4', text:'פעילות גופנית:', trait:'עצלות', options:[{text:'כמעט לא זז',score:3},{text:'קשה להתאמן',score:2},{text:'פעיל לפעמים',score:1},{text:'פעיל בקביעות',score:0}], analysis:{3:'חוסר תנועה',2:'קושי בפעילות',1:'לפעמים - טוב להמשיך',0:'קביעות - בריאות'}, tikun:{problem:'חוסר פעילות',solutions:['5 דקות הליכה','פעילות שאוהב','זמן קבוע','שותף לאימון']}},
+                { id:'e5', text:'לצאת מהבית:', trait:'עצלות', options:[{text:'מעדיף להישאר',score:3},{text:'דורש מאמץ',score:2},{text:'יוצא כשצריך',score:1},{text:'אוהב לצאת',score:0}], analysis:{3:'התכנסות',2:'מאמץ',1:'לפי צורך - סביר',0:'אהבת יציאה - חיוניות'}, tikun:{problem:'קושי לצאת',solutions:['יעד יומי: יציאה אחת','תכנון מראש','צא עם חבר','שינוי מקום = שינוי מזל']}},
+                { id:'e6', text:'איך רואה את העתיד:', trait:'פסימיות', options:[{text:'פסימיות, שחור',score:3},{text:'חשש ודאגה',score:2},{text:'ריאליות',score:1},{text:'אופטימיות',score:0}], analysis:{3:'פסימיות קיצונית',2:'חשש',1:'ריאליות - איזון',0:'אופטימיות - אמונה'}, tikun:{problem:'פסימיות',solutions:['גם זו לטובה','רשימת דברים טובים מהעבר','אמור יהיה בסדר','התחבר לאופטימיים']}},
+                { id:'e7', text:'להתחיל פרויקטים חדשים:', trait:'עצלות', options:[{text:'קשה, נשאר במקום',score:3},{text:'צריך דחיפה',score:2},{text:'תלוי בפרויקט',score:1},{text:'אוהב להתחיל',score:0}], analysis:{3:'קיפאון',2:'צורך בדחיפה',1:'תלוי - סביר',0:'יוזמה - חיוניות'}, tikun:{problem:'קושי להתחיל',solutions:['צעד קטן אחד','אל תחכה להרגיש מוכן','הכל קשה לפני שקל','מנטור או חבר']}},
+                { id:'e8', text:'סדר וניקיון:', trait:'עצלות', options:[{text:'אין כוח',score:3},{text:'רק כשאין ברירה',score:2},{text:'מסתדר',score:1},{text:'אוהב סדר',score:0}], analysis:{3:'חוסר סדר',2:'רק בהכרח',1:'הסתדרות - סביר',0:'אהבת סדר - משמעת'}, tikun:{problem:'קושי בסדר',solutions:['10 דקות סידור ביום','כל דבר במקומו מיד','פינה אחת בפעם','סדר חיצוני = פנימי']}},
+                { id:'e9', text:'כשמשהו לא מצליח:', trait:'ייאוש', options:[{text:'מוותר מיד',score:3},{text:'מרגיש אין טעם',score:2},{text:'מנסה שוב',score:1},{text:'לא מוותר',score:0}], analysis:{3:'ויתור מיידי',2:'תחושת חוסר טעם',1:'ניסיון נוסף - התמדה',0:'אי-ויתור - עוצמה'}, tikun:{problem:'ויתור וייאוש',solutions:['נפל? קום!','מה ללמוד מכישלון?','נסה 3 פעמים לפחות','רשימת כישלונות שהפכו להצלחות']}},
+                { id:'e10', text:'לגבי החיים בכלל:', trait:'עצבות', options:[{text:'עצב וייאוש',score:3},{text:'אדיש',score:2},{text:'בסדר',score:1},{text:'שמח ואסיר תודה',score:0}], analysis:{3:'עצב וייאוש - דורש טיפול',2:'אדישות',1:'בסדר - ממוצע',0:'שמחה - חיים מלאים'}, tikun:{problem:'עצבות כללית',solutions:['דבר אחד משמח ביום','עזור לאחר','התחבר למשפחה/חברים','עזרה מקצועית אם נמשך']}},
+                { id:'e11', text:'מצב הרוח בבוקר:', trait:'עצבות', options:[{text:'קשה מאוד',score:3},{text:'לא טוב',score:2},{text:'סביר',score:1},{text:'טוב',score:0}], analysis:{3:'קושי בבקרים',2:'מצב רוח ירוד',1:'סביר',0:'טוב - מצוין'}, tikun:{problem:'מצב רוח ירוד בבוקר',solutions:['מודה אני בכוונה','אור שמש מיד','מוזיקה משמחת','קפה/תה שאוהב']}},
+                { id:'e12', text:'משימות קשות:', trait:'עצלות', options:[{text:'נמנע מהן',score:3},{text:'דוחה כמה שאפשר',score:2},{text:'עושה בסוף',score:1},{text:'מתחיל מהן',score:0}], analysis:{3:'הימנעות',2:'דחייה',1:'עושה בסוף - סביר',0:'מתחיל מהן - מצוין'}, tikun:{problem:'הימנעות ממשימות קשות',solutions:['אכול את הצפרדע קודם','הקשה = הכי חשוב','חלק לחלקים','תגמול אחרי']}},
+                { id:'e13', text:'מוטיבציה:', trait:'עצלות', options:[{text:'אין',score:3},{text:'נמוכה',score:2},{text:'משתנה',score:1},{text:'גבוהה',score:0}], analysis:{3:'חוסר מוטיבציה',2:'מוטיבציה נמוכה',1:'משתנה - סביר',0:'גבוהה - מצוין'}, tikun:{problem:'חוסר מוטיבציה',solutions:['מצא את הלמה שלך','יעדים קטנים','חגוג הצלחות','סביבה מעודדת']}},
+                { id:'e14', text:'גישה לבעיות:', trait:'פסימיות', options:[{text:'אין פתרון',score:3},{text:'קשה מדי',score:2},{text:'אמצא דרך',score:1},{text:'בעיה = הזדמנות',score:0}], analysis:{3:'חוסר תקווה',2:'פסימיות',1:'אופטימיות זהירה - טוב',0:'גישה חיובית - מצוין'}, tikun:{problem:'גישה שלילית לבעיות',solutions:['תמיד יש פתרון','מה למדתי מבעיות קודמות?','בקש עזרה','צעד אחד בכל פעם']}},
+                { id:'e15', text:'שינויים בחיים:', trait:'עצלות', options:[{text:'מפחד משינוי',score:3},{text:'מתקשה',score:2},{text:'מסתגל',score:1},{text:'מקבל בברכה',score:0}], analysis:{3:'פחד משינוי',2:'קושי',1:'הסתגלות - טוב',0:'קבלה בברכה - גמישות'}, tikun:{problem:'פחד משינויים',solutions:['שינוי = צמיחה','התחל בשינויים קטנים','שינוי מקום = שינוי מזל','מה הכי גרוע שיקרה?']}},
+                { id:'e16', text:'להתעמל/לזוז:', trait:'עצלות', options:[{text:'מעדיף לשכב',score:3},{text:'קשה להתחיל',score:2},{text:'ברגע שמתחיל בסדר',score:1},{text:'נהנה',score:0}], analysis:{3:'העדפת מנוחה',2:'קושי בהתחלה',1:'בסדר אחרי התחלה - טוב',0:'הנאה - מצוין'}, tikun:{problem:'עצלות בתנועה',solutions:['רק 5 דקות','מוזיקה מניעה','חבר לאימון','זכור ההרגשה אחרי']}},
+                { id:'e17', text:'תחביבים ועניין:', trait:'עצבות', options:[{text:'אין עניין בכלום',score:3},{text:'מעט מאוד',score:2},{text:'יש כמה',score:1},{text:'הרבה תחומי עניין',score:0}], analysis:{3:'חוסר עניין - סימן לעצבות',2:'מעט',1:'יש כמה - טוב',0:'הרבה - חיוניות'}, tikun:{problem:'חוסר עניין',solutions:['נסה משהו חדש','חזור לתחביב ישן','קורס או סדנה','התנדבות']}},
+                { id:'e18', text:'דברים שצריך לעשות:', trait:'דחיינות', options:[{text:'רשימה שגדלה',score:3},{text:'מצטבר',score:2},{text:'מתעדכן',score:1},{text:'מסיים בזמן',score:0}], analysis:{3:'הצטברות - דחיינות',2:'מצטבר',1:'מתעדכן - סביר',0:'בזמן - משמעת'}, tikun:{problem:'הצטברות משימות',solutions:['בחר 3 משימות ליום','גמור אחת לפני הבאה','רשימה ריאלית','דד-ליין לכל משימה']}},
+                { id:'e19', text:'רגשות שליליים:', trait:'עצבות', options:[{text:'שוקעים בי',score:3},{text:'קשה להשתחרר',score:2},{text:'עוברים',score:1},{text:'מעבד ומשחרר',score:0}], analysis:{3:'שקיעה ברגשות שליליים',2:'קושי להשתחרר',1:'עוברים - טוב',0:'עיבוד ושחרור - מצוין'}, tikun:{problem:'שקיעה ברגשות שליליים',solutions:['הרגש זמני','פעילות גופנית','דבר עם מישהו','כתוב וזרוק']}},
+                { id:'e20', text:'האם מאמין בעצמך:', trait:'ייאוש', options:[{text:'לא',score:3},{text:'לפעמים',score:2},{text:'ברוב הזמן',score:1},{text:'כן',score:0}], analysis:{3:'חוסר אמונה עצמית',2:'לפעמים',1:'ברוב הזמן - טוב',0:'כן - ביטחון עצמי'}, tikun:{problem:'חוסר אמונה עצמית',solutions:['רשימת הצלחות','ה\' מאמין בך','צעדים קטנים','חגוג כל הישג']}},
+            ]
+        };
+
+        var quizAnswers = {};
+        var selectedMood = '';
+
+        function resetTrack() { alert('איפוס?'); document.querySelectorAll('.track-fire-note,.track-air-note,.track-water-note,.track-earth-note').forEach(function(t){t.value='';}); document.getElementById('track-fire-container').innerHTML='<textarea class="track-fire-note" placeholder="כעס/גאווה היום?"></textarea>'; document.getElementById('track-air-container').innerHTML='<textarea class="track-air-note" placeholder="דיבור היום?"></textarea>'; document.getElementById('track-water-container').innerHTML='<textarea class="track-water-note" placeholder="תאוות היום?"></textarea>'; document.getElementById('track-earth-container').innerHTML='<textarea class="track-earth-note" placeholder="אנרגיה היום?"></textarea>'; document.getElementById('track-tomorrow').value=''; document.querySelectorAll('.mood-btn').forEach(function(b){b.classList.remove('selected');}); selectedMood=''; showToast('אופס!'); }
+        function deleteItem(key,index) { alert('למחוק?'); var s=JSON.parse(localStorage.getItem('tikun_'+key)||'[]'); s.splice(index,1); localStorage.setItem('tikun_'+key,JSON.stringify(s)); renderSaved(key); showToast('נמחק'); }
+        function addNote(cId,cName) { var c=document.getElementById(cId); var t=document.createElement('textarea'); t.className=cName; t.placeholder='הערה נוספת...'; c.appendChild(t); }
+        function showTab(tabId,btn) { document.querySelectorAll('.tab-content').forEach(function(t){t.classList.remove('active');}); document.querySelectorAll('.tab').forEach(function(t){t.classList.remove('active');}); document.getElementById(tabId).classList.add('active'); btn.classList.add('active'); }
+        function flipCard(card) { card.classList.toggle('flipped'); }
+        function selectOption(el,qId,score,optIdx) { el.parentElement.querySelectorAll('.option-label').forEach(function(o){o.classList.remove('selected');}); el.classList.add('selected'); quizAnswers[qId]={score:score,optionIndex:optIdx}; }
+        function selectMood(btn,mood) { document.querySelectorAll('.mood-btn').forEach(function(b){b.classList.remove('selected');}); btn.classList.add('selected'); selectedMood=mood; }
+        
+        function buildQuestions() {
+            ['fire','air','water','earth'].forEach(function(el) {
+                var c=document.getElementById(el+'-questions'); var h='';
+                questionsData[el].forEach(function(q,i) {
+                    h+='<div class="question-group"><div class="question-title">'+(i+1)+'. '+q.text+'</div><div class="question-options">';
+                    q.options.forEach(function(o,oi) { h+='<label class="option-label" onclick="selectOption(this,\''+q.id+'\','+o.score+','+oi+')"><span class="option-circle"></span>'+o.text+'</label>'; });
+                    h+='</div></div>';
+                });
+                c.innerHTML=h;
+            });
+        }
+
+        function calculateQuiz() {
+            var scores={fire:0,air:0,water:0,earth:0};
+            ['fire','air','water','earth'].forEach(function(el) { questionsData[el].forEach(function(q) { if(quizAnswers[q.id]) scores[el]+=quizAnswers[q.id].score; }); });
+
+            document.getElementById('no-results-msg').style.display='none';
+            document.getElementById('results-content').style.display='block';
+            document.getElementById('no-tikun-msg').style.display='none';
+            document.getElementById('personalized-tikun').style.display='block';
+
+            var elements=[{key:'fire',name:'🔥 אש',color:'fire',hebrewName:'האש'},{key:'air',name:'💨 רוח',color:'air',hebrewName:'הרוח'},{key:'water',name:'🌊 מים',color:'water',hebrewName:'המים'},{key:'earth',name:'🌱 עפר',color:'earth',hebrewName:'העפר'}];
+            
+            // Summary bars
+            var sumHtml='';
+            elements.forEach(function(el) {
+                var s=scores[el.key]; var st,sc;
+                if(s<=15){st='מאוזן ✓';sc='status-good';} else if(s<=35){st='חוסר איזון קל ⚠';sc='status-warning';} else{st='דורש תיקון !';sc='status-alert';}
+                sumHtml+='<div class="result-bar-container"><div class="result-bar-label"><span>'+el.name+'</span><span>'+s+'/60 <span class="status-badge '+sc+'">'+st+'</span></span></div><div class="result-bar"><div class="result-fill '+el.color+'-fill" style="width:'+(s/60*100)+'%"></div></div></div>';
+            });
+            document.getElementById('summary-bars').innerHTML=sumHtml;
+
+            // Detailed results
+            var detHtml='';
+            elements.forEach(function(el) {
+                var s=scores[el.key]; var st,stDesc;
+                if(s<=15){st='מאוזן';stDesc='היסוד מאוזן. אין צורך בתיקון מיוחד, המשך לשמור על האיזון.';}
+                else if(s<=35){st='חוסר איזון קל';stDesc='יש חוסר איזון קל שדורש תשומת לב. התחל לעבוד על השאלות שענית בניקוד גבוה.';}
+                else{st='דורש תיקון';stDesc='יש חוסר איזון משמעותי. מומלץ להתמקד בתיקון יסוד זה.';}
+                
+                detHtml+='<div class="element-results-section '+el.key+'-section">';
+                detHtml+='<div class="element-summary"><div class="element-summary-header"><span class="element-summary-title">'+el.name+' - '+st+'</span><span class="element-summary-score">'+s+'/60</span></div><div class="element-summary-desc">'+stDesc+'</div></div>';
+                
+                // Show each question result
+                questionsData[el.key].forEach(function(q) {
+                    if(quizAnswers[q.id]) {
+                        var a=quizAnswers[q.id]; var rc=a.score<=1?'good':(a.score===2?'warning':'alert');
+                        detHtml+='<div class="question-result '+rc+'"><div class="question-result-title">'+q.text+' ('+q.trait+')</div><div class="question-result-answer"><strong>תשובתך:</strong> '+q.options[a.optionIndex].text+' (ניקוד: '+a.score+'/3)</div><div class="question-result-analysis">'+q.analysis[a.score]+'</div></div>';
+                    }
+                });
+                detHtml+='</div>';
+            });
+            document.getElementById('detailed-results').innerHTML=detHtml;
+
+            // Personalized tikun
+            var tikHtml='';
+            elements.forEach(function(el) {
+                var s=scores[el.key];
+                if(s>15) {
+                    var borderColor=el.key==='fire'?'#ee5a24':el.key==='air'?'#00b894':el.key==='water'?'#0984e3':'#8b7355';
+                    tikHtml+='<div class="tikun-item" style="border-right:4px solid '+borderColor+';">';
+                    tikHtml+='<div class="tikun-header"><span style="font-size:1.5em;">'+el.name.split(' ')[0]+'</span><span class="tikun-title">תיקון יסוד '+el.hebrewName+' ('+s+'/60)</span></div>';
+                    
+                    // General tikun for element
+                    tikHtml+='<div class="general-tikun"><div class="general-tikun-title">עקרונות כלליים לתיקון:</div><div class="tikun-steps">';
+                    if(el.key==='fire') {
+                        tikHtml+='<div class="tikun-step">תרגל ענווה - זכור שכל מה שיש לך הוא מתנה</div>';
+                        tikHtml+='<div class="tikun-step">עבוד על סבלנות - נשום עמוק לפני כל תגובה</div>';
+                        tikHtml+='<div class="tikun-step">תרגל הכרת הטוב - כתוב 3 דברים ביום</div>';
+                        tikHtml+='<div class="tikun-step">וותר על הצורך בכבוד - עשה טוב בסתר</div>';
+                    } else if(el.key==='air') {
+                        tikHtml+='<div class="tikun-step">למד הלכות שמירת הלשון יומית</div>';
+                        tikHtml+='<div class="tikun-step">לפני שמדבר: האם זה אמת? מועיל? נחוץ?</div>';
+                        tikHtml+='<div class="tikun-step">תרגל שתיקה - שעה ביום</div>';
+                        tikHtml+='<div class="tikun-step">הקשב יותר מדבר</div>';
+                    } else if(el.key==='water') {
+                        tikHtml+='<div class="tikun-step">תרגל הסתפקות - כתוב מה יש לך</div>';
+                        tikHtml+='<div class="tikun-step">תן צדקה באופן קבוע</div>';
+                        tikHtml+='<div class="tikun-step">לפני קנייה: צריך או רוצה?</div>';
+                        tikHtml+='<div class="tikun-step">צום מדברים מסוימים לפרקי זמן</div>';
+                    } else {
+                        tikHtml+='<div class="tikun-step">פעילות גופנית יומית - אפילו 10 דקות</div>';
+                        tikHtml+='<div class="tikun-step">קום מיד עם השעון מעורר</div>';
+                        tikHtml+='<div class="tikun-step">חלק משימות לצעדים קטנים</div>';
+                        tikHtml+='<div class="tikun-step">הקף עצמך באנשים חיוביים ומוזיקה משמחת</div>';
+                    }
+                    tikHtml+='</div></div>';
+
+                    // Specific tikunim for problematic answers
+                    questionsData[el.key].forEach(function(q) {
+                        if(quizAnswers[q.id] && quizAnswers[q.id].score>=2) {
+                            tikHtml+='<div class="tikun-personalized"><div class="tikun-problem"><div class="tikun-problem-title">⚠️ '+q.tikun.problem+'</div></div><div class="tikun-solution"><div class="tikun-solution-title">💫 דרכי התיקון:</div><div class="tikun-steps">';
+                            q.tikun.solutions.forEach(function(sol) { tikHtml+='<div class="tikun-step">'+sol+'</div>'; });
+                            tikHtml+='</div></div></div>';
+                        }
+                    });
+                    tikHtml+='</div>';
+                }
+            });
+            if(tikHtml==='') tikHtml='<div class="note-hint" style="font-size:1.1em;color:var(--mint);">🎉 מזל טוב! לא זוהה חוסר איזון משמעותי!</div>';
+            document.getElementById('personalized-tikun').innerHTML=tikHtml;
+
+            showToast('התוצאות מוכנות!');
+            document.querySelectorAll('.tab-content').forEach(function(t){t.classList.remove('active');}); document.querySelectorAll('.tab').forEach(function(t){t.classList.remove('active');});
+            document.getElementById('results').classList.add('active'); document.querySelectorAll('.tab')[3].classList.add('active');
+        }
+
+        function showToast(msg) { var t=document.getElementById('toast'); t.textContent=msg; t.classList.add('show'); setTimeout(function(){t.classList.remove('show');},2500); }
+        function getDate() { return new Date().toLocaleDateString('he-IL',{weekday:'long',year:'numeric',month:'long',day:'numeric'}); }
+        
+        function saveExplain() { var d={fire:document.getElementById('explain-fire').value,air:document.getElementById('explain-air').value,water:document.getElementById('explain-water').value,earth:document.getElementById('explain-earth').value,date:getDate()}; if(!d.fire&&!d.air&&!d.water&&!d.earth){showToast('אין מה לשמור');return;} var s=JSON.parse(localStorage.getItem('tikun_explain')||'[]'); s.unshift(d); localStorage.setItem('tikun_explain',JSON.stringify(s)); renderSaved('explain'); showToast('נשמר!'); }
+        function saveResults() { var t=document.getElementById('results-notes').value; if(!t){showToast('אין מה לשמור');return;} var s=JSON.parse(localStorage.getItem('tikun_results')||'[]'); s.unshift({text:t,date:getDate()}); localStorage.setItem('tikun_results',JSON.stringify(s)); document.getElementById('results-notes').value=''; renderSaved('results'); showToast('נשמר!'); }
+        function saveTikun() { var t=document.getElementById('tikun-notes').value; if(!t){showToast('אין מה לשמור');return;} var s=JSON.parse(localStorage.getItem('tikun_tikun')||'[]'); s.unshift({text:t,date:getDate()}); localStorage.setItem('tikun_tikun',JSON.stringify(s)); document.getElementById('tikun-notes').value=''; renderSaved('tikun'); showToast('נשמר!'); }
+        function saveTrack() { var fn=[],an=[],wn=[],en=[]; document.querySelectorAll('.track-fire-note').forEach(function(t){if(t.value)fn.push(t.value);}); document.querySelectorAll('.track-air-note').forEach(function(t){if(t.value)an.push(t.value);}); document.querySelectorAll('.track-water-note').forEach(function(t){if(t.value)wn.push(t.value);}); document.querySelectorAll('.track-earth-note').forEach(function(t){if(t.value)en.push(t.value);}); var d={mood:selectedMood,fire:fn.join(' | '),air:an.join(' | '),water:wn.join(' | '),earth:en.join(' | '),tomorrow:document.getElementById('track-tomorrow').value,date:getDate()}; var s=JSON.parse(localStorage.getItem('tikun_track')||'[]'); s.unshift(d); localStorage.setItem('tikun_track',JSON.stringify(s)); renderSaved('track'); showToast('נשמר!'); }
+        function saveJournal() { var d={fire:document.getElementById('journal-fire').value,air:document.getElementById('journal-air').value,water:document.getElementById('journal-water').value,earth:document.getElementById('journal-earth').value,date:getDate()}; if(!d.fire&&!d.air&&!d.water&&!d.earth){showToast('אין מה לשמור');return;} var s=JSON.parse(localStorage.getItem('tikun_journal')||'[]'); s.unshift(d); localStorage.setItem('tikun_journal',JSON.stringify(s)); renderSaved('journal'); showToast('נשמר!'); }
+        
+        function renderSaved(key) { var c=document.getElementById(key+'-saved'); var s=JSON.parse(localStorage.getItem('tikun_'+key)||'[]'); var h=''; s.forEach(function(item,i) { var t=''; if(typeof item==='object'&&item.text){t=item.text;} else if(typeof item==='object'){if(item.mood)t+=item.mood+' ';if(item.fire)t+='🔥 '+item.fire+'<br>';if(item.air)t+='💨 '+item.air+'<br>';if(item.water)t+='🌊 '+item.water+'<br>';if(item.earth)t+='🌱 '+item.earth+'<br>';if(item.tomorrow)t+='📝 '+item.tomorrow;} h+='<div class="saved-item"><div class="saved-content">'+t+'<div class="saved-date">'+(item.date||'')+'</div></div><button class="delete-btn" onclick="deleteItem(\''+key+'\','+i+')">✕</button></div>'; }); c.innerHTML=h; }
+
+        document.getElementById('today-date').textContent=getDate();
+        buildQuestions();
+        ['explain','results','tikun','track','journal'].forEach(renderSaved);
+    </script>
+</body>
+</html>
