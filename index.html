@@ -128,7 +128,7 @@
         .legend-box { background: white; border-radius: 10px; padding: 15px; margin-bottom: 20px; }
         .legend-item { display: flex; align-items: center; gap: 10px; margin-bottom: 8px; }
         .legend-color { width: 20px; height: 20px; border-radius: 5px; }
-        .step-cards { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 15px; margin: 20px 0; }
+        .step-cards { display: grid; grid-template-columns: repeat(4, 1fr); gap: 10px; margin: 20px 0; }
         .step-card { background: white; border-radius: 15px; padding: 20px; text-align: center; box-shadow: 0 4px 15px rgba(0,0,0,0.1); }
         .step-number { width: 40px; height: 40px; background: var(--gold); color: white; border-radius: 50%; display: flex; align-items: center; justify-content: center; margin: 0 auto 10px; font-weight: 700; font-size: 1.2em; }
         .step-text { font-size: 0.9em; font-weight: 500; }
@@ -139,7 +139,16 @@
         .element-summary-desc { line-height: 1.7; margin-bottom: 10px; }
         .general-tikun { background: rgba(212,175,55,0.1); padding: 15px; border-radius: 10px; margin-top: 15px; }
         .general-tikun-title { font-weight: 600; color: var(--gold); margin-bottom: 10px; }
-        @media (max-width: 550px) { .elements-grid { grid-template-columns: 1fr; } .flip-card { height: 220px; } .tabs { gap: 4px; } .tab { padding: 8px 8px; font-size: 0.7em; } h1 { font-size: 1.6em; } }
+        @media (max-width: 550px) { .elements-grid { grid-template-columns: repeat(2, 1fr); gap: 10px; } .flip-card { height: 200px; } .tabs { gap: 4px; } .tab { padding: 8px 8px; font-size: 0.7em; } h1 { font-size: 1.6em; } .step-cards { grid-template-columns: repeat(4, 1fr); gap: 8px; } .step-card { padding: 10px 5px; } .step-number { width: 30px; height: 30px; font-size: 1em; } .step-text { font-size: 0.75em; } }
+        .collapsible-section { background: rgba(212,175,55,0.05); border-radius: 15px; margin-bottom: 15px; border: 2px solid rgba(212,175,55,0.2); overflow: hidden; }
+        .collapsible-header { display: flex; align-items: center; justify-content: space-between; padding: 15px 20px; cursor: pointer; background: linear-gradient(135deg, rgba(212,175,55,0.1), rgba(248,187,217,0.1)); }
+        .collapsible-header:hover { background: linear-gradient(135deg, rgba(212,175,55,0.2), rgba(248,187,217,0.2)); }
+        .collapsible-title { font-size: 1.1em; font-weight: 600; display: flex; align-items: center; gap: 10px; }
+        .collapsible-arrow { font-size: 1.2em; transition: transform 0.3s; }
+        .collapsible-header.open .collapsible-arrow { transform: rotate(180deg); }
+        .collapsible-content { max-height: 0; overflow: hidden; transition: max-height 0.3s ease-out; }
+        .collapsible-content.open { max-height: 5000px; }
+        .collapsible-inner { padding: 20px; }
     </style>
 </head>
 <body>
@@ -231,10 +240,10 @@
                     <div class="legend-item"><div class="legend-color" style="background:#ffd93d;"></div><span><strong>16-35:</strong> חוסר איזון קל</span></div>
                     <div class="legend-item"><div class="legend-color" style="background:#ff6b6b;"></div><span><strong>36-60:</strong> דורש תיקון</span></div>
                 </div>
-                <div class="element-quiz-section" style="border-color: rgba(238,90,36,0.3);"><div class="element-quiz-title"><span>🔥</span> שאלות יסוד האש (20 שאלות)</div><div id="fire-questions"></div></div>
-                <div class="element-quiz-section" style="border-color: rgba(0,184,148,0.3);"><div class="element-quiz-title"><span>💨</span> שאלות יסוד הרוח (20 שאלות)</div><div id="air-questions"></div></div>
-                <div class="element-quiz-section" style="border-color: rgba(9,132,227,0.3);"><div class="element-quiz-title"><span>🌊</span> שאלות יסוד המים (20 שאלות)</div><div id="water-questions"></div></div>
-                <div class="element-quiz-section" style="border-color: rgba(139,115,85,0.3);"><div class="element-quiz-title"><span>🌱</span> שאלות יסוד העפר (20 שאלות)</div><div id="earth-questions"></div></div>
+                <div class="collapsible-section" style="border-color: rgba(238,90,36,0.3);"><div class="collapsible-header" onclick="toggleCollapsible(this)"><div class="collapsible-title"><span>🔥</span> שאלות יסוד האש (20 שאלות)</div><span class="collapsible-arrow">▼</span></div><div class="collapsible-content"><div class="collapsible-inner" id="fire-questions"></div></div></div>
+                <div class="collapsible-section" style="border-color: rgba(0,184,148,0.3);"><div class="collapsible-header" onclick="toggleCollapsible(this)"><div class="collapsible-title"><span>💨</span> שאלות יסוד הרוח (20 שאלות)</div><span class="collapsible-arrow">▼</span></div><div class="collapsible-content"><div class="collapsible-inner" id="air-questions"></div></div></div>
+                <div class="collapsible-section" style="border-color: rgba(9,132,227,0.3);"><div class="collapsible-header" onclick="toggleCollapsible(this)"><div class="collapsible-title"><span>🌊</span> שאלות יסוד המים (20 שאלות)</div><span class="collapsible-arrow">▼</span></div><div class="collapsible-content"><div class="collapsible-inner" id="water-questions"></div></div></div>
+                <div class="collapsible-section" style="border-color: rgba(139,115,85,0.3);"><div class="collapsible-header" onclick="toggleCollapsible(this)"><div class="collapsible-title"><span>🌱</span> שאלות יסוד העפר (20 שאלות)</div><span class="collapsible-arrow">▼</span></div><div class="collapsible-content"><div class="collapsible-inner" id="earth-questions"></div></div></div>
                 <div class="btn-group"><button class="btn btn-primary" onclick="calculateQuiz()">📊 חשב תוצאות</button></div>
             </div>
         </div>
@@ -392,6 +401,7 @@
         var quizAnswers = {};
         var selectedMood = '';
 
+        function toggleCollapsible(header) { header.classList.toggle('open'); header.nextElementSibling.classList.toggle('open'); }
         function resetTrack() { alert('איפוס?'); document.querySelectorAll('.track-fire-note,.track-air-note,.track-water-note,.track-earth-note').forEach(function(t){t.value='';}); document.getElementById('track-fire-container').innerHTML='<textarea class="track-fire-note" placeholder="כעס/גאווה היום?"></textarea>'; document.getElementById('track-air-container').innerHTML='<textarea class="track-air-note" placeholder="דיבור היום?"></textarea>'; document.getElementById('track-water-container').innerHTML='<textarea class="track-water-note" placeholder="תאוות היום?"></textarea>'; document.getElementById('track-earth-container').innerHTML='<textarea class="track-earth-note" placeholder="אנרגיה היום?"></textarea>'; document.getElementById('track-tomorrow').value=''; document.querySelectorAll('.mood-btn').forEach(function(b){b.classList.remove('selected');}); selectedMood=''; showToast('אופס!'); }
         function deleteItem(key,index) { alert('למחוק?'); var s=JSON.parse(localStorage.getItem('tikun_'+key)||'[]'); s.splice(index,1); localStorage.setItem('tikun_'+key,JSON.stringify(s)); renderSaved(key); showToast('נמחק'); }
         function addNote(cId,cName) { var c=document.getElementById(cId); var t=document.createElement('textarea'); t.className=cName; t.placeholder='הערה נוספת...'; c.appendChild(t); }
